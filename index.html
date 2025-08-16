@@ -1,0 +1,928 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AI赋能医学教育 - 虚拟仿真实训平台</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/mermaid@10.6.1/dist/mermaid.min.js"></script>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+        
+        :root {
+            --primary: #2563eb;
+            --secondary: #0ea5e9;
+            --accent: #8b5cf6;
+            --dark: #1e293b;
+            --light: #f8fafc;
+            --success: #10b981;
+            --danger: #ef4444;
+            --warning: #f59e0b;
+        }
+        
+        body {
+            background: linear-gradient(135deg, #f0f9ff 0%, #e0f2fe 100%);
+            color: var(--dark);
+            line-height: 1.6;
+            overflow-x: hidden;
+        }
+        
+        header {
+            background: linear-gradient(120deg, var(--primary), var(--accent));
+            color: white;
+            padding: 1rem 5%;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+            position: sticky;
+            top: 0;
+            z-index: 1000;
+        }
+        
+        .header-container {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            max-width: 1400px;
+            margin: 0 auto;
+        }
+        
+        .logo {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        
+        .logo i {
+            font-size: 2.2rem;
+            color: #ffd700;
+        }
+        
+        .logo h1 {
+            font-size: 1.8rem;
+            font-weight: 700;
+        }
+        
+        nav ul {
+            display: flex;
+            list-style: none;
+            gap: 2rem;
+        }
+        
+        nav a {
+            color: white;
+            text-decoration: none;
+            font-weight: 600;
+            font-size: 1.1rem;
+            padding: 0.5rem 1rem;
+            border-radius: 50px;
+            transition: all 0.3s ease;
+        }
+        
+        nav a:hover {
+            background: rgba(255, 255, 255, 0.2);
+        }
+        
+        .hero {
+            padding: 5rem 5% 3rem;
+            text-align: center;
+            background: url('https://images.unsplash.com/photo-1576091160550-2173dba999ef?ixlib=rb-4.0.3&auto=format&fit=crop&w=1920&q=80') no-repeat center center/cover;
+            position: relative;
+            color: white;
+        }
+        
+        .hero::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: rgba(0, 0, 0, 0.6);
+            z-index: 0;
+        }
+        
+        .hero-content {
+            position: relative;
+            z-index: 1;
+            max-width: 900px;
+            margin: 0 auto;
+        }
+        
+        .hero h2 {
+            font-size: 3.5rem;
+            margin-bottom: 1.5rem;
+            font-weight: 800;
+            text-shadow: 0 2px 10px rgba(0, 0, 0, 0.3);
+        }
+        
+        .hero p {
+            font-size: 1.4rem;
+            margin-bottom: 2rem;
+            max-width: 800px;
+            margin-left: auto;
+            margin-right: auto;
+        }
+        
+        .cta-button {
+            display: inline-block;
+            background: var(--accent);
+            color: white;
+            padding: 1rem 2.5rem;
+            border-radius: 50px;
+            text-decoration: none;
+            font-weight: 700;
+            font-size: 1.2rem;
+            transition: all 0.3s ease;
+            border: 2px solid transparent;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.2);
+        }
+        
+        .cta-button:hover {
+            background: transparent;
+            border-color: white;
+            transform: translateY(-3px);
+            box-shadow: 0 6px 20px rgba(0, 0, 0, 0.3);
+        }
+        
+        .features {
+            padding: 5rem 5%;
+            max-width: 1400px;
+            margin: 0 auto;
+        }
+        
+        .section-title {
+            text-align: center;
+            margin-bottom: 4rem;
+        }
+        
+        .section-title h2 {
+            font-size: 2.5rem;
+            color: var(--primary);
+            position: relative;
+            display: inline-block;
+            margin-bottom: 1.5rem;
+        }
+        
+        .section-title h2::after {
+            content: '';
+            position: absolute;
+            bottom: -10px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 80px;
+            height: 4px;
+            background: var(--accent);
+            border-radius: 2px;
+        }
+        
+        .section-title p {
+            font-size: 1.2rem;
+            max-width: 700px;
+            margin: 0 auto;
+            color: #475569;
+        }
+        
+        .features-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 2rem;
+        }
+        
+        .feature-card {
+            background: white;
+            border-radius: 15px;
+            overflow: hidden;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.08);
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+        }
+        
+        .feature-card:hover {
+            transform: translateY(-10px);
+            box-shadow: 0 15px 40px rgba(0, 0, 0, 0.15);
+        }
+        
+        .feature-icon {
+            background: linear-gradient(135deg, var(--primary), var(--secondary));
+            color: white;
+            font-size: 3rem;
+            padding: 2rem;
+            text-align: center;
+        }
+        
+        .feature-content {
+            padding: 2rem;
+        }
+        
+        .feature-content h3 {
+            font-size: 1.5rem;
+            margin-bottom: 1rem;
+            color: var(--dark);
+        }
+        
+        .tech-section {
+            background: linear-gradient(135deg, #1e293b 0%, #0f172a 100%);
+            color: white;
+            padding: 5rem 5%;
+        }
+        
+        .tech-container {
+            max-width: 1400px;
+            margin: 0 auto;
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 3rem;
+            align-items: center;
+        }
+        
+        .tech-content h2 {
+            font-size: 2.5rem;
+            margin-bottom: 1.5rem;
+        }
+        
+        .tech-content p {
+            margin-bottom: 1.5rem;
+            font-size: 1.1rem;
+            opacity: 0.9;
+        }
+        
+        .tech-features {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 1.5rem;
+            margin-top: 2rem;
+        }
+        
+        .tech-feature {
+            display: flex;
+            align-items: flex-start;
+            gap: 1rem;
+        }
+        
+        .tech-feature i {
+            background: var(--accent);
+            width: 50px;
+            height: 50px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.3rem;
+            flex-shrink: 0;
+        }
+        
+        .tech-feature div h4 {
+            margin-bottom: 0.5rem;
+        }
+        
+        .chart-container {
+            background: rgba(255, 255, 255, 0.05);
+            border-radius: 15px;
+            padding: 2rem;
+            backdrop-filter: blur(10px);
+        }
+        
+        .scenarios {
+            padding: 5rem 5%;
+            max-width: 1400px;
+            margin: 0 auto;
+        }
+        
+        .scenario-tabs {
+            display: flex;
+            justify-content: center;
+            margin-bottom: 3rem;
+            gap: 1rem;
+            flex-wrap: wrap;
+        }
+        
+        .tab-btn {
+            background: white;
+            border: none;
+            padding: 1rem 2rem;
+            border-radius: 50px;
+            font-weight: 600;
+            font-size: 1.1rem;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.05);
+        }
+        
+        .tab-btn.active {
+            background: var(--primary);
+            color: white;
+        }
+        
+        .tab-content {
+            display: none;
+        }
+        
+        .tab-content.active {
+            display: block;
+            animation: fadeIn 0.5s ease;
+        }
+        
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        
+        .scenario-card {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 3rem;
+            align-items: center;
+            background: white;
+            border-radius: 15px;
+            overflow: hidden;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.08);
+        }
+        
+        .scenario-img {
+            height: 400px;
+            background: linear-gradient(45deg, var(--primary), var(--accent));
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-size: 1.5rem;
+            font-weight: 700;
+        }
+        
+        .scenario-info {
+            padding: 2rem;
+        }
+        
+        .scenario-info h3 {
+            font-size: 2rem;
+            color: var(--primary);
+            margin-bottom: 1.5rem;
+        }
+        
+        .scenario-info ul {
+            list-style: none;
+            margin: 2rem 0;
+        }
+        
+        .scenario-info li {
+            margin-bottom: 1rem;
+            padding-left: 2rem;
+            position: relative;
+        }
+        
+        .scenario-info li::before {
+            content: '✓';
+            position: absolute;
+            left: 0;
+            top: 0;
+            color: var(--success);
+            font-weight: bold;
+        }
+        
+        .benefits {
+            background: linear-gradient(135deg, #f0f9ff 0%, #dbeafe 100%);
+            padding: 5rem 5%;
+        }
+        
+        .benefits-container {
+            max-width: 1400px;
+            margin: 0 auto;
+        }
+        
+        .benefits-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 2rem;
+            margin-top: 3rem;
+        }
+        
+        .benefit-card {
+            background: white;
+            border-radius: 15px;
+            padding: 2.5rem;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.05);
+            transition: transform 0.3s ease;
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .benefit-card:hover {
+            transform: translateY(-10px);
+        }
+        
+        .benefit-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 5px;
+            height: 100%;
+            background: var(--accent);
+        }
+        
+        .benefit-card h3 {
+            font-size: 1.5rem;
+            margin-bottom: 1rem;
+            color: var(--primary);
+        }
+        
+        .benefit-card p {
+            color: #475569;
+        }
+        
+        .benefit-card .number {
+            position: absolute;
+            top: 20px;
+            right: 20px;
+            font-size: 3rem;
+            font-weight: 800;
+            color: rgba(37, 99, 235, 0.1);
+        }
+        
+        footer {
+            background: var(--dark);
+            color: white;
+            padding: 4rem 5% 2rem;
+        }
+        
+        .footer-container {
+            max-width: 1400px;
+            margin: 0 auto;
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 3rem;
+        }
+        
+        .footer-col h3 {
+            font-size: 1.5rem;
+            margin-bottom: 1.5rem;
+            position: relative;
+            display: inline-block;
+        }
+        
+        .footer-col h3::after {
+            content: '';
+            position: absolute;
+            bottom: -8px;
+            left: 0;
+            width: 50px;
+            height: 3px;
+            background: var(--accent);
+        }
+        
+        .footer-col ul {
+            list-style: none;
+        }
+        
+        .footer-col ul li {
+            margin-bottom: 0.8rem;
+        }
+        
+        .footer-col ul li a {
+            color: #cbd5e1;
+            text-decoration: none;
+            transition: color 0.3s ease;
+        }
+        
+        .footer-col ul li a:hover {
+            color: white;
+        }
+        
+        .social-links {
+            display: flex;
+            gap: 1rem;
+            margin-top: 1.5rem;
+        }
+        
+        .social-links a {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            width: 40px;
+            height: 40px;
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 50%;
+            color: white;
+            transition: all 0.3s ease;
+        }
+        
+        .social-links a:hover {
+            background: var(--accent);
+            transform: translateY(-3px);
+        }
+        
+        .copyright {
+            text-align: center;
+            padding-top: 3rem;
+            margin-top: 3rem;
+            border-top: 1px solid rgba(255, 255, 255, 0.1);
+            color: #94a3b8;
+            font-size: 0.9rem;
+        }
+        
+        @media (max-width: 992px) {
+            .tech-container {
+                grid-template-columns: 1fr;
+            }
+            
+            .scenario-card {
+                grid-template-columns: 1fr;
+            }
+            
+            .scenario-img {
+                height: 300px;
+            }
+        }
+        
+        @media (max-width: 768px) {
+            nav ul {
+                display: none;
+            }
+            
+            .hero h2 {
+                font-size: 2.5rem;
+            }
+            
+            .hero p {
+                font-size: 1.1rem;
+            }
+            
+            .section-title h2 {
+                font-size: 2rem;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- 头部导航 -->
+    <header>
+        <div class="header-container">
+            <div class="logo">
+                <i class="fas fa-brain"></i>
+                <h1>AI医学技术实训平台</h1>
+            </div>
+            <nav>
+                <ul>
+                    <li><a href="#features">平台功能</a></li>
+                    <li><a href="#tech">技术架构</a></li>
+                    <li><a href="#scenarios">教学场景</a></li>
+                    <li><a href="#benefits">平台优势</a></li>
+                    <li><a href="#contact">联系我们</a></li>
+                </ul>
+            </nav>
+        </div>
+    </header>
+
+    <!-- 英雄区域 -->
+    <section class="hero">
+        <div class="hero-content">
+            <h2>AI赋能虚拟仿真实训基地</h2>
+            <p>通过虚拟现实、人工智能等新技术与传统教育的深度融合，打造交互作用、协同共进的教学"新形态"，推动医学技术专业建设和产教融合"新内涵"</p>
+            <a href="#features" class="cta-button">探索平台功能 <i class="fas fa-arrow-right"></i></a>
+        </div>
+    </section>
+
+    <!-- 功能特点 -->
+    <section class="features" id="features">
+        <div class="section-title">
+            <h2>核心功能架构</h2>
+            <p>平台融合AI+VR技术，构建"教-学-训-评"一体化的智慧实训解决方案</p>
+        </div>
+        
+        <div class="features-grid">
+            <div class="feature-card">
+                <div class="feature-icon">
+                    <i class="fas fa-vr-cardboard"></i>
+                </div>
+                <div class="feature-content">
+                    <h3>智能虚拟实训中心</h3>
+                    <p>虚拟手术室、数字病理实验室、智能诊断训练等模块，提供沉浸式医学实训环境，支持手术模拟、病理切片分析等高精度操作训练。</p>
+                </div>
+            </div>
+            
+            <div class="feature-card">
+                <div class="feature-icon">
+                    <i class="fas fa-user-graduate"></i>
+                </div>
+                <div class="feature-content">
+                    <h3>AI个性化学习系统</h3>
+                    <p>自适应学习引擎根据学生能力画像动态调整实训难度，智能推荐个性化学习路径，AI生成不同病例的虚拟患者和差异化场景。</p>
+                </div>
+            </div>
+            
+            <div class="feature-card">
+                <div class="feature-icon">
+                    <i class="fas fa-handshake"></i>
+                </div>
+                <div class="feature-content">
+                    <h3>产教融合实践平台</h3>
+                    <p>对接医院真实病例库（脱敏处理）和医疗器械厂商，实现设备数字孪生，将行业标准和企业要求融入实训课程与资源建设。</p>
+                </div>
+            </div>
+            
+            <div class="feature-card">
+                <div class="feature-icon">
+                    <i class="fas fa-chart-line"></i>
+                </div>
+                <div class="feature-content">
+                    <h3>智能评估与反馈</h3>
+                    <p>操作过程多模态分析（动作捕捉、语音识别、决策树评估），实时生成三维能力雷达图，提供精准学习反馈和技能提升建议。</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- 技术架构 -->
+    <section class="tech-section" id="tech">
+        <div class="tech-container">
+            <div class="tech-content">
+                <h2>关键技术实现</h2>
+                <p>平台采用前沿AI技术与医学专业知识深度融合，打造高仿真、可交互的医学实训环境</p>
+                
+                <div class="tech-features">
+                    <div class="tech-feature">
+                        <i class="fas fa-robot"></i>
+                        <div>
+                            <h4>医学大模型</h4>
+                            <p>基于LLaMA-Med的微调模型，支持复杂医学场景理解</p>
+                        </div>
+                    </div>
+                    
+                    <div class="tech-feature">
+                        <i class="fas fa-video"></i>
+                        <div>
+                            <h4>动作识别</h4>
+                            <p>3D-CNN+BiLSTM手术动作分析，精度达95%</p>
+                        </div>
+                    </div>
+                    
+                    <div class="tech-feature">
+                        <i class="fas fa-user-injured"></i>
+                        <div>
+                            <h4>虚拟患者</h4>
+                            <p>GAN生成病理影像+生理参数动态模拟</p>
+                        </div>
+                    </div>
+                    
+                    <div class="tech-feature">
+                        <i class="fas fa-project-diagram"></i>
+                        <div>
+                            <h4>知识图谱</h4>
+                            <p>疾病-症状-治疗方案关联系统，覆盖500+疾病</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="chart-container">
+                <canvas id="techChart"></canvas>
+            </div>
+        </div>
+    </section>
+
+    <!-- 教学场景 -->
+    <section class="scenarios" id="scenarios">
+        <div class="section-title">
+            <h2>特色教学场景</h2>
+            <p>基于AI技术打造的高仿真医学实训场景，覆盖多个医学技术专业方向</p>
+        </div>
+        
+        <div class="scenario-tabs">
+            <button class="tab-btn active" data-tab="emergency">智能急救训练舱</button>
+            <button class="tab-btn" data-tab="imaging">影像诊断沙盒</button>
+            <button class="tab-btn" data-tab="nursing">护理虚拟人实验室</button>
+        </div>
+        
+        <div class="tab-content active" id="emergency-content">
+            <div class="scenario-card">
+                <div class="scenario-img">
+                    智能急救训练舱场景
+                </div>
+                <div class="scenario-info">
+                    <h3>智能急救训练舱</h3>
+                    <p>VR还原车祸、心梗等急诊场景，AI患者实时生命体征变化，语音指导急救流程规范</p>
+                    <ul>
+                        <li>多场景急诊模拟：创伤、中毒、心脑血管急症等</li>
+                        <li>动态生命体征系统：血压、心率、血氧实时变化</li>
+                        <li>AI指导与评估：实时操作指导与错误纠正</li>
+                        <li>团队协作模式：支持多人协同急救训练</li>
+                        <li>技能考核系统：自动生成急救技能评估报告</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+        
+        <div class="tab-content" id="imaging-content">
+            <div class="scenario-card">
+                <div class="scenario-img">
+                    影像诊断沙盒场景
+                </div>
+                <div class="scenario-info">
+                    <h3>影像诊断沙盒</h3>
+                    <p>AI辅助影像诊断训练，支持CT/MRI/X光等多种医学影像分析，提供诊断决策支持</p>
+                    <ul>
+                        <li>真实病例库：10000+脱敏病例影像数据</li>
+                        <li>AI预标注：自动识别病灶区域与特征</li>
+                        <li>诊断路径分析：记录学生诊断思维过程</li>
+                        <li>对比学习：生成相似病例对比分析</li>
+                        <li>诊断能力成长曲线：可视化技能提升轨迹</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+        
+        <div class="tab-content" id="nursing-content">
+            <div class="scenario-card">
+                <div class="scenario-img">
+                    护理虚拟人实验室场景
+                </div>
+                <div class="scenario-info">
+                    <h3>护理虚拟人实验室</h3>
+                    <p>高仿真虚拟患者系统，支持基础护理、专科护理、沟通技巧等全方位训练</p>
+                    <ul>
+                        <li>情感化虚拟患者：疼痛表情与情绪反应系统</li>
+                        <li>触觉反馈：力反馈手套实现真实操作感</li>
+                        <li>沟通训练：自然语言处理评估沟通质量</li>
+                        <li>护理操作库：200+标准护理操作流程</li>
+                        <li>多专科场景：内科、外科、儿科、老年科等</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- 平台优势 -->
+    <section class="benefits" id="benefits">
+        <div class="benefits-container">
+            <div class="section-title">
+                <h2>平台实施效益</h2>
+                <p>解决医学实训"三高难题"——高成本、高风险、高难度，建立符合中职特色的医学人才培养新模式</p>
+            </div>
+            
+            <div class="benefits-grid">
+                <div class="benefit-card">
+                    <div class="number">01</div>
+                    <h3>教学革新</h3>
+                    <p>高危操作0风险实训，实训效率提升300%（传统模型准备需2小时→虚拟场景秒级生成），降低教学成本70%</p>
+                </div>
+                
+                <div class="benefit-card">
+                    <div class="number">02</div>
+                    <h3>产教融合</h3>
+                    <p>对接医院HIS系统实时病例，企业认证课程嵌入实训流程，岗位技能匹配度提升90%</p>
+                </div>
+                
+                <div class="benefit-card">
+                    <div class="number">03</div>
+                    <h3>个性化培养</h3>
+                    <p>生成个人能力发展图谱，精准匹配岗位需求（检验/影像/护理分方向强化），学生就业率提升45%</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- 页脚 -->
+    <footer id="contact">
+        <div class="footer-container">
+            <div class="footer-col">
+                <h3>AI医学技术实训平台</h3>
+                <p>通过虚拟现实、人工智能等新技术与传统教育的深度融合，打造新一代医学技术人才培养平台。</p>
+                <div class="social-links">
+                    <a href="#"><i class="fab fa-weixin"></i></a>
+                    <a href="#"><i class="fab fa-qq"></i></a>
+                    <a href="#"><i class="fab fa-weibo"></i></a>
+                    <a href="#"><i class="fab fa-github"></i></a>
+                </div>
+            </div>
+            
+            <div class="footer-col">
+                <h3>平台模块</h3>
+                <ul>
+                    <li><a href="#">智能诊断实训室</a></li>
+                    <li><a href="#">虚拟护理中心</a></li>
+                    <li><a href="#">医学影像实验室</a></li>
+                    <li><a href="#">急救技能训练舱</a></li>
+                    <li><a href="#">药理模拟实验室</a></li>
+                </ul>
+            </div>
+            
+            <div class="footer-col">
+                <h3>资源中心</h3>
+                <ul>
+                    <li><a href="#">教学案例库</a></li>
+                    <li><a href="#">虚拟患者库</a></li>
+                    <li><a href="#">操作视频库</a></li>
+                    <li><a href="#">技能评估系统</a></li>
+                    <li><a href="#">教师培训资源</a></li>
+                </ul>
+            </div>
+            
+            <div class="footer-col">
+                <h3>联系我们</h3>
+                <ul>
+                    <li><i class="fas fa-map-marker-alt"></i> 北京市海淀区教育科技园区</li>
+                    <li><i class="fas fa-phone"></i> 400-123-4567</li>
+                    <li><i class="fas fa-envelope"></i> contact@aimedical.edu</li>
+                    <li><i class="fas fa-clock"></i> 周一至周五 9:00-18:00</li>
+                </ul>
+            </div>
+        </div>
+        
+        <div class="copyright">
+            <p>&copy; 2023 AI医学技术中职实训平台 - 赋能未来医学教育 | 设计与开发：深度求索教育科技</p>
+        </div>
+    </footer>
+
+    <script>
+        // 初始化技术图表
+        document.addEventListener('DOMContentLoaded', function() {
+            // 技术能力图表
+            const ctx = document.getElementById('techChart').getContext('2d');
+            new Chart(ctx, {
+                type: 'radar',
+                data: {
+                    labels: ['虚拟仿真', 'AI诊断', '操作训练', '数据分析', '教学管理', '系统集成'],
+                    datasets: [{
+                        label: '技术能力指数',
+                        data: [95, 92, 89, 87, 90, 85],
+                        backgroundColor: 'rgba(139, 92, 246, 0.2)',
+                        borderColor: 'rgba(139, 92, 246, 1)',
+                        borderWidth: 2,
+                        pointBackgroundColor: 'rgba(139, 92, 246, 1)',
+                        pointBorderColor: '#fff',
+                        pointHoverBackgroundColor: '#fff',
+                        pointHoverBorderColor: 'rgba(139, 92, 246, 1)'
+                    }]
+                },
+                options: {
+                    scales: {
+                        r: {
+                            angleLines: {
+                                color: 'rgba(255, 255, 255, 0.1)'
+                            },
+                            grid: {
+                                color: 'rgba(255, 255, 255, 0.1)'
+                            },
+                            pointLabels: {
+                                color: 'white',
+                                font: {
+                                    size: 12
+                                }
+                            },
+                            ticks: {
+                                backdropColor: 'transparent',
+                                color: 'rgba(255, 255, 255, 0.5)',
+                                stepSize: 20
+                            },
+                            suggestedMin: 0,
+                            suggestedMax: 100
+                        }
+                    },
+                    plugins: {
+                        legend: {
+                            labels: {
+                                color: 'white'
+                            }
+                        }
+                    }
+                }
+            });
+            
+            // 场景切换功能
+            const tabBtns = document.querySelectorAll('.tab-btn');
+            const tabContents = document.querySelectorAll('.tab-content');
+            
+            tabBtns.forEach(btn => {
+                btn.addEventListener('click', () => {
+                    // 移除所有活动状态
+                    tabBtns.forEach(b => b.classList.remove('active'));
+                    tabContents.forEach(content => content.classList.remove('active'));
+                    
+                    // 添加当前活动状态
+                    btn.classList.add('active');
+                    const tabId = btn.getAttribute('data-tab');
+                    document.getElementById(`${tabId}-content`).classList.add('active');
+                });
+            });
+            
+            // 平滑滚动
+            document.querySelectorAll('a[href^="#"]').forEach(anchor => {
+                anchor.addEventListener('click', function(e) {
+                    e.preventDefault();
+                    const target = document.querySelector(this.getAttribute('href'));
+                    if (target) {
+                        window.scrollTo({
+                            top: target.offsetTop - 80,
+                            behavior: 'smooth'
+                        });
+                    }
+                });
+            });
+        });
+    </script>
+</body>
+</html>
